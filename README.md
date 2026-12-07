@@ -61,17 +61,76 @@ We draw the following conclusions from the results that we obtained:
 
 ## Reproducing the Experiments
 
-**Source and saved outcomes.** Use the completed experiment snapshot:
+**Source and saved outcomes (no GPU required).** Use the submission branch:
 
 ```bash
 git clone https://github.com/interactivetech/flowbank-amc-repro.git
 cd flowbank-amc-repro
-git checkout b1ac112ed334a87853b55c990c3b4b95e6e31e3e
+git checkout 848a-final-submission
 ```
 
 Under `experiment_results/`, each run contains `correctness_matrix.csv` and `summary.json`. Average each 0/1 column for accuracy; count rows with any W1-W4 success for oracle coverage. Expected baseline/best/oracle counts are **46/49/49 of 50**, **10/12/16 of 21**, and **11/11/11 of 21**. No GPU is needed.
 
-**New inference.** Use Linux, Python 3.12, and a one-B300 Slurm allocation. Export `AMC_ROOT` to a new writable `/scratchN/...` directory and `AMC_PYTHON312` to your interpreter. Before setup, copy the archived AMC configuration's `local_runtime.model` object into `$AMC_ROOT/model.lock.json`; this pins MIRALABS revision `a6754efcde1ea362616353759f0c97507775a5a9`.
+### Repository guide
+
+| Location | What to review |
+|---|---|
+| [amc_repro/](amc_repro/) | Fixed workflows, grading, inference, screening, and analysis |
+| [tests/](tests/) | Offline regression tests using synthetic data and mocked model calls |
+| [scripts/](scripts/) | Runtime setup, experiment launchers, and plotting |
+| [datasets/amc_test.jsonl](datasets/amc_test.jsonl) | Public AMC source dataset |
+| [AMC50 results](experiment_results/amc50_qwen38_autoround_int4/) | Frozen manifest, 250 final result records, correctness matrix, tables, and figure |
+| [Corrected DeepMath21 results](experiment_results/deepmath21_screened_redhat_int4/) | Per-call-cap correctness matrix, summaries, comparison CSVs, and figures |
+| [Budget-controlled DeepMath21 results](experiment_results/deepmath21_budget128k_redhat_int4/) | Shared-allowance results, measured costs, and budget compliance |
+| [sources/provenance.json](sources/provenance.json) | Paper, upstream revision, and retained source hashes |
+
+In each result folder, `table1_baseline.csv` and `table2_portfolio.csv` contain the original tables. AMC's `workflow_subsets.csv` enumerates all 15 workflow subsets; `workflow_complementarity.png` plots their coverage. DeepMath's `comparison/` contains cohort membership, per-item correctness, token costs, diagnostics, and PNG figures. The budgeted folder also includes `budget_compliance.json` and `comparison/generated_budget_costs.csv`. DeepMath archives contain aggregate and per-item correctness evidence, but not the private questions, screening responses, or raw inference traces.
+
+The completed source and full artifact archive remain at commit `b1ac112ed334a87853b55c990c3b4b95e6e31e3e`. Submission code is restored from that snapshot with cleanup-related documentation and test-portability fixes. Archived configurations, provenance, and checksum manifests are unchanged records of the original runs: they may name source versions or duplicate exports omitted from this branch. They are not a checksum inventory of the cleaned tree. Re-running analysis can generate Markdown/LaTeX tables and PDF/SVG figures; only CSV tables and PNG figures are retained here.
+
+The retained upstream prompt file is copied from [umd-huang-lab/FlowBank](https://github.com/umd-huang-lab/FlowBank) at `dde948d9f65cede15e6a3418dde3bf7feffdd087`. Attribution: Lingzhi Yuan, Chenghao Deng, Fangxu Yu, Souradip Chakraborty, Mohammad Rostami, and Furong Huang, *FlowBank: Query-Adaptive Agentic Workflows Optimization through Precompute-and-Reuse* (2026). No upstream license file was present in the archived tree.
+
+### Verify the saved accuracies
+
+Run this from the repository root with Python 3; it uses only the standard library and makes no model calls:
+
+```bash
+python3 - <<'PY'
+import csv
+from pathlib import Path
+
+expected = {
+    "amc50_qwen38_autoround_int4": (50, 46, 49, 49),
+    "deepmath21_screened_redhat_int4": (21, 10, 12, 16),
+    "deepmath21_budget128k_redhat_int4": (21, 11, 11, 11),
+}
+for name, target in expected.items():
+    with (Path("experiment_results") / name / "correctness_matrix.csv").open(newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    counts = {w: sum(int(row[w]) for row in rows) for w in ("baseline", "W1", "W2", "W3", "W4")}
+    oracle = sum(any(int(row[w]) for w in ("W1", "W2", "W3", "W4")) for row in rows)
+    observed = (len(rows), counts["baseline"], max(counts[w] for w in ("W1", "W2", "W3", "W4")), oracle)
+    assert observed == target, (name, observed, target)
+    print(name, "N/baseline/best/oracle:", observed)
+PY
+```
+
+### Run the offline tests
+
+From the repository root, use a separate Python 3.12 environment:
+
+```bash
+python3.12 -m venv .venv-test
+source .venv-test/bin/activate
+python -m pip install -r requirements.test.txt
+python -m pytest -q
+```
+
+Tests use synthetic inputs and mocked inference; no GPU, API key, Docker daemon, or private dataset is required. Inference environments are separate: `requirements.slurm.txt` pins serving, `requirements.executor.txt` pins generated-code execution, and `requirements.screening*.txt` record the CPU screening environment. The original screening launcher retains its clean, pushed `slurm_env` branch gate and Python 3.12.15 requirement; it is preserved for provenance, and new screening is not needed to review the saved results or rerun the final evaluations with restored private inputs.
+
+### Fresh inference
+
+Use Linux, Python 3.12, and a one-B300 Slurm allocation. Export `AMC_ROOT` to a new writable `/scratchN/...` directory and `AMC_PYTHON312` to your interpreter. Before setup, copy the archived AMC configuration's `local_runtime.model` object into `$AMC_ROOT/model.lock.json`; this pins MIRALABS revision `a6754efcde1ea362616353759f0c97507775a5a9`.
 
 ```bash
 bash scripts/setup_amc.sh

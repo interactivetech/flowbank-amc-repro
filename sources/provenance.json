@@ -3,8 +3,9 @@
   "repository": "https://github.com/umd-huang-lab/FlowBank",
   "commit": "dde948d9f65cede15e6a3418dde3bf7feffdd087",
   "sha256": {
-    "sources/flowbank.pdf": "c9974b27080101aa4cd983de00d81f89d00661f0c4eaa00ae3e8da9f0ccca70c",
-    "sources/flowbank.txt": "e645497c51ce9d111ff70ce862768b4a3cb82d996b4630e322c33285a59826af",
-    "datasets/amc_test.jsonl": "3d7d70037385d61321c11fb04f378508ce4f46510134f548b77cd10d250dbd33"
-  }
+    "datasets/amc_test.jsonl": "3d7d70037385d61321c11fb04f378508ce4f46510134f548b77cd10d250dbd33",
+    "vendor/FlowBank/DiverseFlow/scripts/prompts/prompt.py": "52874cdc8fd03f660626dc5d6e6275f1183d97e622052f6ca014c1a62aaeb27d"
+  },
+  "completed_experiment_snapshot": "b1ac112ed334a87853b55c990c3b4b95e6e31e3e",
+  "archived_sources_note": "The paper PDF, extracted text, and full upstream tree remain available in Git history at the completed experiment snapshot."
 }

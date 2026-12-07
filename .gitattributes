@@ -1,0 +1,2 @@
+# Preserve original CSV line endings in archived experiment artifacts.
+experiment_results/**/*.csv whitespace=cr-at-eol
