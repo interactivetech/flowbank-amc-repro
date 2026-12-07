@@ -15,7 +15,7 @@ We began by directly reconstructing four fixed AMC workflows from Appendix D.1:
 - **W3:** logical, thorough, and concise solution prompts, LLM selection, then Python verification with Programmer.
 - **W4:** classify the mathematical domain, then use that category's specialist solve prompt.
 
-We used Qwen3.8-27B instead of GPT-4o-mini because of API-credit constraints: MIRALABS AutoRound INT4 for AMC and RedHatAI INT4 for corrected DeepMath. Evaluation used thinking enabled, temperature 0, top-p 1, seed 42, a 262,144-token context, and deterministic answer grading. We saved candidates, selections, code execution, final answers, and token usage; reference answers never entered generation.
+We used Qwen3.8-27B instead of GPT-4o-mini because of API-credit constraints: integer quantized version of Qwen 3.8-27B  AMC and DeepMath experiments. Evaluation used thinking enabled, temperature 0, top-p 1, seed 42, a 262,144-token context, and deterministic answer grading. We saved candidates, selections, code execution, final answers, and token usage; reference answers never entered generation.
 
 Each experiment compared W1-W4 with a fresh single-call baseline on identical questions. We evaluated 50 frozen AMC questions, selected with seed 42 from 655 items. After detecting a historical screening defect, we screened new DeepMath questions using sampled direct solutions. We selected 21 provisional questions, each with 32 responses, across five buckets: 0, 1-8, 9-16, 17-24, and 25-32 correct, containing 5, 3, 4, 4, and 5 questions. Screening used temperature 0.6, top-p 0.95, and top-k 20; responses were not reused for evaluation.
 
