@@ -47,9 +47,9 @@ For **answer preservation**, the corrected per-call-cap run recorded five W1-W3 
 
 We draw the following conclusions from the results that we obtained:
 
-1. Complementarity depended on the questions and resource allocation: absent beyond the strongest workflow on AMC, present on corrected DeepMath with generous per-call allowances, and absent under the shared allocation.
-2. Workflow selection and token allocation should be jointly studied. Difficulty alone was not established as the cause of failure; fixed stage caps frequently truncated intermediate processing.
-3. Correct-answer loss occurred, but was not the main recorded failure mode. A deployed selector achieving oracle coverage was not demonstrated.
+1. Combining workflows did not always solve more questions than the strongest individual workflow. The oracle portfolio solved no additional questions on AMC, four additional questions on corrected DeepMath with generous per-call token limits, and no additional questions on corrected DeepMath under the shared token allowance. This additional coverage is what we mean by complementarity.
+2. Which workflows to run and how to divide the token budget should be studied together. We did not establish that question difficulty alone caused failures: fixed token limits for individual workflow stages frequently cut off intermediate reasoning or code generation before completion.
+3. Workflows sometimes discarded a correct intermediate answer, but it was not the main recorded failure mode. In the corrected DeepMath per-call-cap experiment, five unsuccessful W1-W3 evaluations lost a correct initial candidate; another 25 had no verified correct initial candidate. Oracle coverage measures what could be solved if we knew which workflow answers were correct after evaluation; we did not demonstrate a selector that achieved this coverage without access to the reference answers.
 
 ## Negative and Uncertain Findings
 
