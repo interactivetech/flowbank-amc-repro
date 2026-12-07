@@ -165,14 +165,14 @@ def provenance(root):
         raise ValueError('Screening requires Python 3.12.15')
     files = sorted(p for folder in ('amc_repro','scripts','vendor/FlowBank/DiverseFlow/scripts/prompts')
                    for p in (REPO/folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts)
-    files += [REPO/'requirements.screening.txt', REPO/'requirements.screening.lock.txt']
+    files += [REPO/'requirements/screening.txt', REPO/'requirements/screening.lock.txt']
     hashes = {str(p.relative_to(REPO)):hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
     packages = dict(sorted((d.metadata['Name'],d.version) for d in md.distributions() if d.metadata['Name']))
     preparation = read(root/'preparation.json')
     if preparation['spec'] != json.loads(json.dumps(SPEC)) or preparation['candidates_sha256'] != digest(read(root/'candidates.json')):
         raise ValueError('Preparation configuration or candidates changed')
     # Check the full pinned environment, excluding only packaging bootstrap tools.
-    pins = (REPO/'requirements.screening.lock.txt').read_text().splitlines()
+    pins = (REPO/'requirements/screening.lock.txt').read_text().splitlines()
     for line in pins:
         if '==' in line and not line.startswith('#'):
             name, version = line.split('==')

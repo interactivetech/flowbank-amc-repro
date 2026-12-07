@@ -8,7 +8,7 @@ SCREEN_PYTHON="$AMC_ROOT/screening-env/bin/python"
 case "${1:-}" in
   setup)
     "$AMC_ROOT/runtime/bin/python" -m venv "$AMC_ROOT/screening-env"
-    "$SCREEN_PYTHON" -m pip install -r requirements.screening.lock.txt
+    "$SCREEN_PYTHON" -m pip install -r requirements/screening.lock.txt
     ;;
   prepare)
     "$SCREEN_PYTHON" -m amc_repro.screening prepare --root "$SCREEN_ROOT" \

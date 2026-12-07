@@ -78,6 +78,7 @@ Under `experiment_results/`, each run contains `correctness_matrix.csv` and `sum
 | [amc_repro/](amc_repro/) | Fixed workflows, grading, inference, screening, and analysis |
 | [tests/](tests/) | Offline regression tests using synthetic data and mocked model calls |
 | [scripts/](scripts/) | Runtime setup, experiment launchers, and plotting |
+| [requirements/](requirements/) | Separate dependency pins for tests, analysis, serving, execution, and screening |
 | [datasets/amc_test.jsonl](datasets/amc_test.jsonl) | Public AMC source dataset |
 | [AMC50 results](experiment_results/amc50_qwen38_autoround_int4/) | Frozen manifest, 250 final result records, correctness matrix, tables, and figure |
 | [Corrected DeepMath21 results](experiment_results/deepmath21_screened_redhat_int4/) | Per-call-cap correctness matrix, summaries, comparison CSVs, and figures |
@@ -122,11 +123,11 @@ From the repository root, use a separate Python 3.12 environment:
 ```bash
 python3.12 -m venv .venv-test
 source .venv-test/bin/activate
-python -m pip install -r requirements.test.txt
+python -m pip install -r requirements/test.txt
 python -m pytest -q
 ```
 
-Tests use synthetic inputs and mocked inference; no GPU, API key, Docker daemon, or private dataset is required. Inference environments are separate: `requirements.slurm.txt` pins serving, `requirements.executor.txt` pins generated-code execution, and `requirements.screening*.txt` record the CPU screening environment. The original screening launcher retains its clean, pushed `slurm_env` branch gate and Python 3.12.15 requirement; it is preserved for provenance, and new screening is not needed to review the saved results or rerun the final evaluations with restored private inputs.
+Tests use synthetic inputs and mocked inference; no GPU, API key, Docker daemon, or private dataset is required. Inference environments are separate: `requirements/slurm.txt` pins serving, `requirements/executor.txt` pins generated-code execution, and `requirements/screening*.txt` record the CPU screening environment. The original screening launcher retains its clean, pushed `slurm_env` branch gate and Python 3.12.15 requirement; it is preserved for provenance, and new screening is not needed to review the saved results or rerun the final evaluations with restored private inputs.
 
 ### Fresh inference
 
